@@ -1,0 +1,69 @@
+Assignment 2 - Basic Forks and C Style Development
+Name: Youssef Ramadan Saad
+Course: CSE233 Operating Systems (Lab 5)
+
+PART 1: LAB 5 EXAMPLES
+
+Exercise 1: fork()  (process_creation.c)
+fork() creates a new child process. Both processes continue from the line
+after the call. fork() returns 0 in the child, the child's PID in the parent,
+and -1 if it fails (no child is created). getpid() returns the PID of the
+current process. When fork() succeeds, two lines are printed with different
+PIDs. Their order is not guaranteed. The parent does not call wait(), so it
+may finish before the child.
+
+Exercise 2: Background processes
+  sleep 300 &
+  jobs
+sleep 300 waits for 300 seconds. The & runs it in the background, so the
+terminal stays usable. jobs lists the jobs started by the current shell.
+
+Exercise 3: Stopping a process
+  ps aux | grep sleep
+  kill <PID>
+  ps aux | grep sleep
+ps aux lists running processes and grep filters the lines containing "sleep"
+(the grep command itself may appear too). kill sends SIGTERM by default,
+which asks the process to terminate. The last command verifies it is gone.
+
+Exercise 4: Pausing and resuming
+  kill -STOP <PID>
+  kill -CONT <PID>
+SIGSTOP pauses the process without terminating it. SIGCONT resumes it.
+"ps -o pid,stat,cmd -p <PID>" shows state T while it is stopped.
+
+Exercise 5: Linker  (file1.c, file2.c)
+file1.c defines hello(). file2.c only declares it and calls it from main().
+  gcc file1.c file2.c -o output_program
+Each source file is compiled to an object file, then the linker connects the
+call in file2 to the definition in file1.
+Observing the impact: changing the message in file1.c and recompiling changes
+the program output without editing file2.c. Compiling file2.c alone fails
+with "undefined reference to `hello'".
+
+Exercise 6: Loader  (simple_program.c)
+The program prints one line. "ldd simple_program" lists the shared libraries
+it needs. On a typical x86-64 Linux system these are:
+  libc.so.6                  C standard library (printf/puts)
+  ld-linux-x86-64.so.2       the dynamic loader
+  linux-vdso.so.1            a virtual library provided by the kernel
+                             (not a file on disk)
+Load addresses and paths can differ between systems.
+
+PART 2: THE JOB OF THE LINKER
+The linker combines object files and libraries into an executable or shared
+library. It resolves symbol references (connects each use of a function or
+global variable to its definition), merges sections, and performs relocation
+(adjusts addresses). With static linking, the needed library code is copied
+into the executable. With dynamic linking, the executable records which
+shared libraries it needs.
+
+PART 3: THE JOB OF THE LOADER
+The loader puts a program into memory so it can run. On Linux, when exec is
+called, the kernel reads the executable, creates the process address space
+and maps the program's segments. For a dynamically linked program, the
+dynamic loader (ld-linux) loads the required shared libraries and performs
+relocations. Control then reaches the program's entry point, which
+eventually calls main().
+
+Summary: the linker builds the program; the loader prepares it to run.
